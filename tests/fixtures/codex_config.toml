@@ -1,0 +1,15 @@
+model = "x"
+[mcp_servers.context]
+command = "npx"
+args = ["-y", "--package=@acme/fresh-mcp@2.0.0", "fresh-mcp"]
+[mcp_servers.context.env]
+API_KEY = "SECRET-CANARY-TOML"
+[mcp_servers.remote]
+url = "https://mcp.example.org/sse"
+bearer_token_env_var = "SECRET-CANARY-TOML2"
+[mcp_servers.pgdocker]
+command = "docker"
+args = ["run", "-i", "example/other"]
+[mcp_servers.gitpy]
+command = "uvx"
+args = ["mcp-server-git", "--repository", "."]

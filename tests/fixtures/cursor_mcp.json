@@ -1,0 +1,37 @@
+{
+  "mcpServers": {
+    "brave": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-brave-search"
+      ],
+      "env": {
+        "BRAVE_API_KEY": "SECRET-CANARY-BRAVE"
+      }
+    },
+    "old-tool": {
+      "command": "bunx",
+      "args": [
+        "legacy-mcp@1.0.0",
+        "--api-key",
+        "SECRET-CANARY-ARG"
+      ]
+    },
+    "py": {
+      "command": "uvx",
+      "args": [
+        "mcp-server-sqlite",
+        "--db-path",
+        "/tmp/x.db"
+      ]
+    },
+    "ok-tool": {
+      "command": "pnpm",
+      "args": [
+        "dlx",
+        "@acme/fresh-mcp"
+      ]
+    }
+  }
+}

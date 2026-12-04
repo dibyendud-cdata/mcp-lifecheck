@@ -1,0 +1,38 @@
+{
+  "_meta": {
+    "about": "Maps a deprecated/archived npm package to a verified replacement. Only add entries you verified: the successor must be published or documented by the service owner. Keys other than 'replacements' are ignored by the scanner.",
+    "last_verified": "2026-11-23"
+  },
+  "replacements": {
+    "@modelcontextprotocol/server-github": {
+      "replacement": "github/github-mcp-server",
+      "note": "Maintained by GitHub; hosted remote server or local binary/Docker image (not an npm package).",
+      "source": "https://github.com/github/github-mcp-server",
+      "verified": "2026-11-17"
+    },
+    "@modelcontextprotocol/server-brave-search": {
+      "replacement": "@brave/brave-search-mcp-server",
+      "note": "Published by the Brave organisation; version 2.x defaults to STDIO (see its Migration section).",
+      "source": "https://github.com/brave/brave-search-mcp-server",
+      "verified": "2026-11-17"
+    },
+    "mcp-server-sentry": {
+      "replacement": "Sentry's own MCP server",
+      "note": "Published by Sentry (getsentry/toolkit): a hosted remote server; also available on npm as @sentry/mcp-server.",
+      "source": "https://github.com/getsentry/toolkit",
+      "verified": "2026-11-17"
+    },
+    "@modelcontextprotocol/server-redis": {
+      "replacement": "redis/mcp-redis (PyPI: redis-mcp-server)",
+      "note": "Published from the redis GitHub organization; a Python package launched with uvx, stdio transport. Its README does not use the word 'official'.",
+      "source": "https://github.com/redis/mcp-redis",
+      "verified": "2026-11-23"
+    },
+    "@modelcontextprotocol/server-aws-kb-retrieval": {
+      "replacement": "awslabs.bedrock-kb-retrieval-mcp-server",
+      "note": "Published by AWS Labs (github.com/awslabs/mcp) as awslabs-bedrock-kb-retrieval-mcp-server on PyPI, launched with uvx. Check its scope against your use before swapping.",
+      "source": "https://github.com/awslabs/mcp/tree/main/src/bedrock-kb-retrieval-mcp-server",
+      "verified": "2026-11-23"
+    }
+  }
+}

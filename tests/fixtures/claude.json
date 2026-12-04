@@ -1,0 +1,67 @@
+{
+  "oauthAccount": {
+    "emailAddress": "SECRET-CANARY-OAUTH"
+  },
+  "mcpServers": {
+    "github": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-github"
+      ],
+      "env": {
+        "GITHUB_PERSONAL_ACCESS_TOKEN": "SECRET-CANARY-ENV"
+      }
+    },
+    "files": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem@2.3.0",
+        "/tmp"
+      ]
+    },
+    "hosted": {
+      "type": "http",
+      "url": "https://mcp.example.com/mcp?key=SECRET-CANARY-URL",
+      "headers": {
+        "Authorization": "Bearer SECRET-CANARY-HDR"
+      }
+    },
+    "sentry": {
+      "command": "uvx",
+      "args": [
+        "--from",
+        "mcp-server-sentry",
+        "mcp-server-sentry",
+        "--auth-token",
+        "SECRET-CANARY-UVX"
+      ]
+    }
+  },
+  "projects": {
+    "/work/app": {
+      "mcpServers": {
+        "github-again": {
+          "command": "npx",
+          "args": [
+            "-y",
+            "@modelcontextprotocol/server-github"
+          ]
+        },
+        "pg": {
+          "command": "docker",
+          "args": [
+            "run",
+            "-i",
+            "--rm",
+            "-e",
+            "PGPASSWORD=SECRET-CANARY-DOCKER",
+            "example/pg-mcp",
+            "postgresql://u:SECRET-CANARY-DSN@db.internal/app"
+          ]
+        }
+      }
+    }
+  }
+}
