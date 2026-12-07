@@ -110,8 +110,8 @@ What it does:
 - Reads the command text itself: `claude mcp add NAME -- npx -y pkg`, `claude mcp add NAME npx pkg`,
   `claude mcp add-json NAME '{...}'`, and the same inside `&&` / `;` chains, plus a `Write` of a `.mcp.json` file.
   Remote servers, Docker and unrelated commands are left alone.
-- **Blocks** on DEPRECATED or ARCHIVED. Claude Code blocks a tool call only on **exit code 2**; exit code 1 does not
-  block, so the hook never passes this tool's own exit codes through.
+- **Blocks** on DEPRECATED or ARCHIVED. By default Claude Code blocks a tool call when a hook exits with **code 2**; exit
+  code 1 does not block, so the hook never passes this tool's own exit codes through.
 - **Asks you** when a package could not be fully checked (for example no network). If the check itself crashes, it asks
   instead of failing silently.
 - Sends only package names and `owner/repo` over the network, like the rest of the tool.
@@ -166,14 +166,15 @@ Launchers `npx`, `bunx` and `pnpm dlx` (npm) and `uvx` / `uv tool run` (PyPI) ar
 
 ### Python servers (`uvx`)
 
-PyPI has no deprecated or archived flag, so the signals are weaker than for npm:
+PyPI has no deprecation notice, so the signals are weaker than for npm:
 
+- **Archived project status** (PEP 792, read from PyPI's Simple API) is reported as ARCHIVED.
 - **Yanked release** is reported as DEPRECATED, with the maintainer's reason if given.
 - **`Development Status :: 7 - Inactive` classifier** is reported as POSSIBLY UNMAINTAINED.
 - **GitHub `archived`** for a GitHub URL in the package's project links, when there is one.
 - **Staleness:** the last upload across all releases, with the same threshold as npm.
-- **Built-in list.** `mcp-server-sqlite` and `mcp-server-sentry` show none of the signals above on PyPI, so they are
-  flagged ARCHIVED from the same `servers-archived` list (README list and `src/*/pyproject.toml`, commit `9be4674`).
+- **Built-in list.** `mcp-server-sqlite` and `mcp-server-sentry` are marked archived on PyPI (checked 2026-12-07). If
+  PyPI cannot be reached they are still flagged ARCHIVED from the same `servers-archived` list (README list and `src/*/pyproject.toml`, commit `9be4674`).
   Both are absent from the active `modelcontextprotocol/servers` repository (checked 2026-11-23). `mcp-server-git`
   is deliberately **not** on the list: it is still published and lives in the active repository.
 
@@ -228,13 +229,13 @@ How to read it:
 | Archived server | Package | Why it is flagged | Owner's maintained server (verified) | Other options |
 |---|---|---|---|---|
 | PostgreSQL | npm `@modelcontextprotocol/server-postgres` | npm deprecated; last published 2024-12 | none verified | Check the MCP Registry. Hosted: CData Connect AI lists PostgreSQL ([docs](https://docs.cloud.cdata.com/en/Data-Sources/PostgreSQL)) |
-| SQLite | PyPI `mcp-server-sqlite` | Absent from the active repository; no PyPI flag; last upload 2025-04 | none verified | Check the MCP Registry |
+| SQLite | PyPI `mcp-server-sqlite` | Absent from the active repository; marked archived on PyPI; last upload 2025-04 | none verified | Check the MCP Registry |
 | Redis | npm `@modelcontextprotocol/server-redis` | npm deprecated; 2025-04 | [`redis/mcp-redis`](https://github.com/redis/mcp-redis) (PyPI `redis-mcp-server`, run with `uvx`) | Hosted: CData Connect AI lists Redis ([docs](https://docs.cloud.cdata.com/en/Data-Sources/Redis)) |
 | GitHub | npm `@modelcontextprotocol/server-github` | npm deprecated; 2025-04 | [`github/github-mcp-server`](https://github.com/github/github-mcp-server) (hosted by GitHub, or run locally) | Hosted: CData Connect AI lists GitHub ([docs](https://docs.cloud.cdata.com/en/Data-Sources/GitHub)) |
 | GitLab | npm `@modelcontextprotocol/server-gitlab` | npm deprecated; 2025-04 | none verified | Hosted: CData Connect AI lists GitLab ([docs](https://docs.cloud.cdata.com/en/Data-Sources/APIP-GitLab)) |
 | Slack | npm `@modelcontextprotocol/server-slack` | npm deprecated; 2025-04 | none verified; check Slack's developer docs, as its GitHub organization describes a hosted Slack MCP server | Hosted: CData Connect AI lists Slack ([docs](https://docs.cloud.cdata.com/en/Data-Sources/Slack)) |
 | Google Drive | npm `@modelcontextprotocol/server-gdrive` | npm deprecated; 2025-01 | none verified | Hosted: CData Connect AI lists Google Drive ([docs](https://docs.cloud.cdata.com/en/Data-Sources/GoogleDrive)) |
-| Sentry | PyPI `mcp-server-sentry` | Absent from the active repository; no PyPI flag; last upload 2025-01 | [Sentry's own MCP server](https://github.com/getsentry/toolkit) (hosted; also `@sentry/mcp-server` on npm) | |
+| Sentry | PyPI `mcp-server-sentry` | Absent from the active repository; marked archived on PyPI; last upload 2025-01 | [Sentry's own MCP server](https://github.com/getsentry/toolkit) (hosted; also `@sentry/mcp-server` on npm) | |
 | AWS KB Retrieval | npm `@modelcontextprotocol/server-aws-kb-retrieval` | npm deprecated; 2025-01 | [`awslabs.bedrock-kb-retrieval-mcp-server`](https://github.com/awslabs/mcp/tree/main/src/bedrock-kb-retrieval-mcp-server) (AWS Labs, run with `uvx`) | Check its scope against your use |
 | Brave Search | npm `@modelcontextprotocol/server-brave-search` | npm deprecated; 2024-12 | [`@brave/brave-search-mcp-server`](https://github.com/brave/brave-search-mcp-server) | |
 | Google Maps | npm `@modelcontextprotocol/server-google-maps` | npm deprecated; 2024-12 | none verified | Check Google's docs |

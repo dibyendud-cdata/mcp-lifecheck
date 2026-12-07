@@ -19,8 +19,9 @@ REMINDER = ("Deprecated/archived means unsupported, not malicious. Non-data serv
 ARCHIVED_REF = {f"@modelcontextprotocol/server-{s}" for s in (
     "aws-kb-retrieval", "brave-search", "everart", "gdrive", "github", "gitlab",
     "google-maps", "postgres", "puppeteer", "redis", "slack")}
-# Python servers from the same archive (README list + src/*/pyproject.toml, commit 9be4674). PyPI has no archived or
-# deprecated flag for them, and they are absent from the active modelcontextprotocol/servers repo (checked 2026-11-23).
+# Python servers from the same archive (README list + src/*/pyproject.toml, commit 9be4674). They are absent from the
+# active modelcontextprotocol/servers repo (checked 2026-11-23). PyPI also marks both "archived" (PEP 792, read live in
+# check()); this list is the fallback when PyPI cannot be reached.
 # mcp-server-git is deliberately NOT listed: it is still published and lives in the active repo.
 PY_ARCHIVED_REF = {"mcp-server-sqlite", "mcp-server-sentry"}
 LABEL = {"claude": "Claude Code", "cursor": "Cursor", "codex": "Codex CLI", "custom": "custom"}
@@ -126,7 +127,7 @@ def summarize(found, errs, v):
 def check(name, ver, stale_months, offline, get=get, pypi=False):
     """-> (result dict, list of error strings) for one npm package (or PyPI package if pypi=True)."""
     ref, label = (PY_ARCHIVED_REF, "PyPI") if pypi else (ARCHIVED_REF, "npm")
-    listed = "in built-in list of archived reference servers (modelcontextprotocol/servers-archived)" + ("; PyPI has no archive flag" if pypi else "")
+    listed = "in built-in list of archived reference servers (modelcontextprotocol/servers-archived)"
     def fallback(why, errs):
         if name in ref: return {"verdict": "ARCHIVED", "reason": f"{why}; {listed}"}, errs
         return {"verdict": "NOT CHECKED", "reason": why + "; not in built-in list"}, errs
@@ -136,8 +137,13 @@ def check(name, ver, stale_months, offline, get=get, pypi=False):
     except Exception as e:
         why = f"{label} lookup failed ({getattr(e, 'code', type(e).__name__)})"
         return fallback(why, [f"{name}: {why}"])
-    found, errs = ([("ARCHIVED", listed)] if pypi and name in ref else []), []
+    found, errs = [], []
     if pypi:
+        try:  # PEP 792 project status lives in the Simple API, not in the /json document
+            st = (get("https://pypi.org/simple/" + urllib.parse.quote(name) + "/", {"Accept": "application/vnd.pypi.simple.v1+json"}).get("project-status") or {}).get("status")
+        except Exception: st = None
+        if st == "archived": found.append(("ARCHIVED", "PyPI: project status is archived"))
+        elif name in ref: found.append(("ARCHIVED", listed))
         info, rels = doc.get("info") or {}, doc.get("releases") or {}
         v = ver if ver in rels else info.get("version")
         files = rels.get(v) or doc.get("urls") or []

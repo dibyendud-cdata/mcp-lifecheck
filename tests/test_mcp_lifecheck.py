@@ -33,8 +33,9 @@ PYPI = {
     "mcp-server-sqlite": pypi(last="2025-04-25T08:27:29.192723Z"),
     "mcp-server-sentry": pypi(last="2025-01-14T01:46:38.964993Z"),
     "mcp-server-git": pypi(repo="https://github.com/modelcontextprotocol/servers/tree/main/src/git"),
-    "yanked-mcp": pypi(yanked=True), "inactive-mcp": pypi(classifiers=["Development Status :: 7 - Inactive"]),
+    "pypi-flagged-mcp": pypi(), "yanked-mcp": pypi(yanked=True), "inactive-mcp": pypi(classifiers=["Development Status :: 7 - Inactive"]),
 }
+ARCHIVED_ON_PYPI = {"mcp-server-sqlite", "mcp-server-sentry", "pypi-flagged-mcp"}
 GITHUB = {"modelcontextprotocol/servers-archived": True, "modelcontextprotocol/servers": False, "acme/legacy-mcp": True}
 
 
@@ -46,6 +47,11 @@ class Net:
         if url.startswith("https://registry.npmjs.org/"):
             name = urllib.parse.unquote(url.rsplit("registry.npmjs.org/", 1)[1])
             if name in self.registry: return self.registry[name]
+            raise urllib.error.HTTPError(url, 404, "nf", {}, None)
+        if url.startswith("https://pypi.org/simple/"):
+            name = urllib.parse.unquote(url.split("/simple/", 1)[1].strip("/"))
+            if name in ARCHIVED_ON_PYPI: return {"project-status": {"status": "archived"}}
+            if name in self.pypi: return {"project-status": {"status": "active"}}
             raise urllib.error.HTTPError(url, 404, "nf", {}, None)
         if url.startswith("https://pypi.org/pypi/"):
             name = urllib.parse.unquote(url.split("/pypi/", 1)[1].rsplit("/json", 1)[0])
@@ -140,7 +146,7 @@ class Scan(unittest.TestCase):
         self.assertEqual(r[("Cursor", "old-tool")]["verdict"], "ARCHIVED")      # GitHub archived=true
         self.assertEqual(r[("Cursor", "old-tool")]["next"], mcp_lifecheck.NO_REPL)
         self.assertEqual(r[("Cursor", "py")]["verdict"], "ARCHIVED")             # uvx: sqlite, from the built-in list
-        self.assertIn("PyPI has no archive flag", r[("Cursor", "py")]["reason"])
+        self.assertIn("project status is archived", r[("Cursor", "py")]["reason"])
         self.assertEqual(r[("Claude Code", "sentry")]["verdict"], "ARCHIVED")
         self.assertIn("Sentry's own MCP server", r[("Claude Code", "sentry")]["next"])
         self.assertEqual(r[("Codex CLI", "gitpy")]["verdict"], "OK")             # git is still maintained: not flagged
@@ -157,6 +163,10 @@ class Scan(unittest.TestCase):
         self.assertEqual(r[("custom", "inactive-mcp")]["verdict"], "POSSIBLY UNMAINTAINED")
         self.assertEqual(r[("custom", "mcp-server-git")]["verdict"], "OK")
         self.assertEqual(r[("custom", "mcp-server-sqlite")]["verdict"], "ARCHIVED")
+        self.assertIn("project status is archived", r[("custom", "mcp-server-sqlite")]["reason"])
+        cfg.write_text(json.dumps({"mcpServers": {"x": {"command": "uvx", "args": ["pypi-flagged-mcp"]}}}))
+        code, out, _ = run(["--json", "--config", str(cfg)], Net()); self.assertEqual(rows(out)[("custom", "x")]["verdict"], "ARCHIVED")  # flagged by PyPI, not in built-in list
+        cfg.write_text(json.dumps({"mcpServers": {n: {"command": "uvx", "args": [n]} for n in ("yanked-mcp", "inactive-mcp", "mcp-server-git", "mcp-server-sqlite")}}))
         code, out, _ = run(["--json", "--config", str(cfg)], Net(fail=True)); r = rows(out)   # PyPI unreachable
         self.assertEqual(r[("custom", "mcp-server-sqlite")]["verdict"], "ARCHIVED")
         self.assertEqual(r[("custom", "mcp-server-git")]["verdict"], "NOT CHECKED")
