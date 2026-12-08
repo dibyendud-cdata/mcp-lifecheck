@@ -212,9 +212,9 @@ README). Set `verified` to the date you checked. Never add a guessed successor.
 
 ## Archived reference servers and what replaces them
 
-Anthropic's original reference MCP servers were moved to
+The MCP project's original reference servers were moved to
 [`modelcontextprotocol/servers-archived`](https://github.com/modelcontextprotocol/servers-archived), which lists 14.
-Thirteen are unmaintained; **Git is not** (see the last row). For each, the owner's own maintained server comes first,
+Git continues in the active servers repository (see the last row), so thirteen are unmaintained. For each, the owner's own maintained server comes first,
 then other options.
 
 How to read it:
